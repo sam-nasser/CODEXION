@@ -6,6 +6,8 @@
 
 typedef struct s_data
 {
+    unsigned int             id;
     int             *counter;
     pthread_mutex_t *mutex;
+    pthread_mutex_t *print_mutex;
 }   t_data;
