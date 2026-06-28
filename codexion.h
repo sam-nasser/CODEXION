@@ -13,11 +13,15 @@ typedef struct s_data
 {
     int             id;
     int             start_time;
-    int             simulation_time;
+    int             stop_time;
+    int             simulation_time; // simulation timestap
+    int             stop_simulation; // flag
     int             coder;
     char            *message;
-    pthread_mutex_t *dongles;
+    pthread_mutex_t *left_dongle;
+    pthread_mutex_t *right_dongle;
     pthread_mutex_t *log_mutex;
+    pthread_mutex_t *stop_mutex;
     /* function arguments */
     int             number_of_coders;
     int             time_to_burnout;
@@ -47,5 +51,8 @@ typedef struct s_data
 void    log_state(t_data *data, char *message);
 long    get_time_in_ms(void);
 void    *coder_routine(void *arg);
+int     get_stop(t_data *data);
+void    set_stop(t_data *data, int value);
+int     burnout_detector();
 
 #endif
