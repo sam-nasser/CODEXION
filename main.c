@@ -19,9 +19,7 @@ long get_time_in_ms(void)
 void *coder_routine(void *arg)
 {
     t_data *data = arg;
-   // int state = get_stop(data->stop_simulation);
     
-   
     while ((data->start_time < data->stop_time))
     {   
         get_stop(data);
