@@ -18,10 +18,12 @@ typedef struct s_data
     int             stop_simulation;
     int             coder;
     char            *message;
+    long            last_compile_start;
     pthread_mutex_t *left_dongle;
     pthread_mutex_t *right_dongle;
     pthread_mutex_t *log_mutex;
     pthread_mutex_t *stop_mutex;
+    pthread_mutex_t *state_mutex;
     /* function arguments */
     int             number_of_coders;
     int             time_to_burnout;
@@ -39,7 +41,9 @@ void    *coder_routine(void *arg);
 void    set_stop(t_data *data, int value);
 long    compile_time(t_data *data);
 long    get_time_in_ms(void);
-int     burnout_detector();
+void    monitor(t_data *data);
 int     get_stop(t_data *data);
+void    set_last_compile(t_data *data);
+
 
 #endif

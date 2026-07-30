@@ -12,25 +12,6 @@ void log_state(t_data *data, char *message)
 }
 
 
-long between_compile_time(void)
-{
-    t_data *data;
-    int first;
-    int last;
-    int temp;
-    long time;
-
-    time = get_time_in_ms();
-    first = time - data->time_to_burnout;
-
-    temp = first;
-    first = last;
-    last = temp;
-  
-    return (last);
-}
-
-
 int get_stop(t_data *data)
 {
     int stop;
@@ -50,26 +31,37 @@ void set_stop(t_data *data, int value)
 }
 
 
+void set_last_compile(t_data *data)
+{
+    pthread_mutex_lock(data->state_mutex);
+    data->last_compile_start = get_time_in_ms();
+    pthread_mutex_unlock(data->state_mutex);
+}
+
+
 void monitor(t_data *data)
 {
-    int i;
-    int j;
-    long burnout;
+    int i, coder;
+    long last_compile_time, current_time;
 
-    i = 0;
-    burnout = between_compile_time();
-    while (1)
+    coder = data[0].coder;
+    while (get_stop(data) != 1)
     {
-        j = 0;
-        while (j <= data->id)
+        i = 0;
+        while (i < coder)
         {
-            if (burnout < /* milliseconds */)
-            {
-                printf("Coder ID %d has burned out.", data->id);            
-                set_stop(data->stop_simulation,1);
+            current_time = get_time_in_ms();
+            pthread_mutex_lock(data[i].state_mutex);
+            last_compile_time = data[i].last_compile_start;
+            pthread_mutex_unlock(data[i].state_mutex);
+            if ((current_time - last_compile_time) > data[i].time_to_burnout)
+            {     
+                set_stop(&data[i],1);
+                log_state(&data[i],"has burned out.\n");       
+                return ;
             }
-            j++;
+            i++;
         }
-        i++;
+        usleep(1000);
     }
 }

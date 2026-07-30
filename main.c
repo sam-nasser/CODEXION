@@ -22,7 +22,6 @@ void *coder_routine(void *arg)
     
     while ((data->start_time < data->stop_time))
     {   
-        get_stop(data);
         if (data->id % 2 != 0)
         {
             pthread_mutex_lock(data->left_dongle);
@@ -38,13 +37,12 @@ void *coder_routine(void *arg)
             log_state(data,"has taken the left dongle\n");
         }
         log_state(data,"started compiling\n");
+        set_last_compile(data);
+        monitor(data);
         usleep(data->time_to_compile * 1000);
         log_state(data,"finished compiling\n");
         pthread_mutex_unlock(data->left_dongle);
         pthread_mutex_unlock(data->right_dongle);
-
-        printf("number of compiles done: %d", data->number_of_compiles_required);
-
         usleep(data->dongle_cooldown * 1000);
         log_state(data, "started debugging\n");
         usleep(data->time_to_debug * 1000);
@@ -66,13 +64,15 @@ int main(void)
     int number_of_compiles_required;
     pthread_mutex_t dongles[4];
     pthread_mutex_t log_mutex;
+    pthread_mutex_t state_mutex;
     pthread_t thread[4];
     t_data data[4];
 
     i = 0;
     pthread_mutex_init(&log_mutex, NULL);
+    pthread_mutex_init(&state_mutex, NULL);
     simulation_time = get_time_in_ms();
-    while (i < 4)
+    while (i <= 4)
     {
         pthread_mutex_init(&dongles[i], NULL);
         data[i].time_to_compile = 1000;
@@ -85,9 +85,10 @@ int main(void)
         data[i].left_dongle = &dongles[i];
         data[i].right_dongle = &dongles[(i + 1) % 4]; //num_of_coders;
         data[i].log_mutex = &log_mutex;
+        data[i].state_mutex = &state_mutex;
         data[i].start_time = 0;
         data[i].stop_time = 5;
-        data[i].number_of_compiles_required = 10;
+        data[i].number_of_compiles_required = 30;
         status = pthread_create(&thread[i], NULL, &coder_routine, &data[i]);
         if (status != 0)
             return -1;
@@ -103,6 +104,7 @@ int main(void)
     }
 
     pthread_mutex_destroy(&log_mutex);
+    pthread_mutex_destroy(&state_mutex);
 
     return 0;
 }
