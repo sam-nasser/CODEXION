@@ -3,11 +3,11 @@
 void log_state(t_data *data, char *message)
 {
     long now = get_time_in_ms();
-    int t;
+    long t;
 
     t = now - data->simulation_time;
     pthread_mutex_lock(data->log_mutex);
-    printf("%d Coder %d %s", t, data->id ,message);
+    printf("%ld Coder %d %s", t, data->id ,message);
     pthread_mutex_unlock(data->log_mutex);
 }
 
@@ -41,14 +41,14 @@ void set_last_compile(t_data *data)
 
 void monitor(t_data *data)
 {
-    int i, coder;
+    int i, programmer;
     long last_compile_time, current_time;
-
-    coder = data[0].coder;
+    
+    programmer = data[0].coder;
     while (get_stop(data) != 1)
     {
         i = 0;
-        while (i < coder)
+        while (i < programmer)
         {
             current_time = get_time_in_ms();
             pthread_mutex_lock(data[i].state_mutex);
@@ -56,6 +56,7 @@ void monitor(t_data *data)
             pthread_mutex_unlock(data[i].state_mutex);
             if ((current_time - last_compile_time) > data[i].time_to_burnout)
             {     
+                log_state(&data[i],"has burned out.\n"); 
                 set_stop(&data[i],1);
                 log_state(&data[i],"has burned out.\n");       
                 return ;
@@ -65,3 +66,4 @@ void monitor(t_data *data)
         usleep(1000);
     }
 }
+
