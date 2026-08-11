@@ -12,8 +12,6 @@
 typedef struct s_data
 {
     int             id;
-    int             start_time;
-    int             stop_time;
     int             simulation_time;
     int             stop_simulation;
     int             coder;
@@ -48,7 +46,6 @@ void    *monitor_routine(void *arg);
 int     get_stop(t_data *data);
 void    set_last_compile(t_data *data);
 void    compiles_required(t_data *data);
-void    *num_of_compiles(void *arg);
 
 
 #endif

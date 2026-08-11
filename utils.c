@@ -58,10 +58,10 @@ void monitor(t_data *data)
             {     
                 log_state(&data[i],"has burned out.\n"); 
                 set_stop(&data[i],1);     
-                return ;
             }
             i++;
         }
+        compiles_required(data);       
         usleep(1000);
     }
 }

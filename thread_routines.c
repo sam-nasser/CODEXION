@@ -8,16 +8,6 @@ void *monitor_routine(void *arg)
     return (NULL);
 }
 
-
-void *num_of_compiles(void *arg)
-{
-    t_data *data = arg;
-    compiles_required(data);
-
-    return (NULL);
-}
-
-
 void compiles_required(t_data *data)
 {
     int count;
@@ -37,13 +27,15 @@ void compiles_required(t_data *data)
             max++;
             if (max == programmer)
             {
-                printf("Simulation stopped due to max compilatipns\n");
-                set_stop(data,1);
+                printf("Simulation stopped due to max compilations\n");
                 pthread_mutex_unlock(data->compile);
-                return ;
+                set_stop(data,1);
             }
         }
+        else
+            data[j].compile_count++;
         pthread_mutex_unlock(data->compile);
         j++;
     }
+    return ;
 }

@@ -20,10 +20,10 @@ void *coder_routine(void *arg)
 {
     t_data *data = arg;
     
-    while ((data->start_time <= data->stop_time))
+    while (get_stop(data) != 1)
     {   
         if (data->id % 2 != 0)
-        {
+        {   
             pthread_mutex_lock(data->left_dongle);
             log_state(data,"has taken the left dongle\n");
             pthread_mutex_lock(data->right_dongle);
@@ -47,11 +47,7 @@ void *coder_routine(void *arg)
         usleep(data->time_to_debug * 1000);
         log_state(data,"is refactoring\n");
         usleep(data->time_to_refactor * 1000);
-        data->start_time++;
-        data->compile_count++;
     }
-
-    printf("%d",data->start_time);
     return (NULL);
 }
 
@@ -59,7 +55,7 @@ void *coder_routine(void *arg)
 int main(void)
 {
     int i;
-    int status, mon, comp;
+    int status, mon;
     long simulation_time;
     pthread_mutex_t dongles[4];
     pthread_mutex_t log_mutex;
@@ -68,8 +64,7 @@ int main(void)
     pthread_mutex_t compile;
     pthread_t thread[4];
     pthread_t moni;
-    pthread_t compi;
-    t_data data[5];
+    t_data data[4];
 
     i = 0;
     pthread_mutex_init(&compile,NULL);
@@ -92,9 +87,7 @@ int main(void)
         data[i].log_mutex = &log_mutex;
         data[i].state_mutex = &state_mutex;
         data[i].stop_mutex = &stop_mutex;
-        data[i].start_time = 0;
-        data[i].stop_time = 5;
-        data[i].number_of_compiles_required = 1;
+        data[i].number_of_compiles_required = 3;
         data[i].last_compile_start = simulation_time;
         data[i].stop_simulation = 0;
         data[i].time_to_burnout = 10000;
@@ -111,13 +104,6 @@ int main(void)
     else
         pthread_join(moni,NULL);
 
-    
-    comp = pthread_create(&compi, NULL, &num_of_compiles, data);
-    if (comp != 0)
-        return -1;
-    else
-        pthread_join(compi,NULL);
-
     i = 0;
     while (i < 4)
     {
@@ -125,7 +111,6 @@ int main(void)
         pthread_mutex_destroy(&dongles[i]);
         i++;
     }
-
     pthread_mutex_destroy(&compile);
     pthread_mutex_destroy(&log_mutex);
     pthread_mutex_destroy(&state_mutex);
