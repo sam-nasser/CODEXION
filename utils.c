@@ -44,7 +44,7 @@ void monitor(t_data *data)
     int i, programmer;
     long last_compile_time, current_time;
     
-    programmer = data[0].coder;
+    programmer = data->number_of_coders;
     while (get_stop(data) != 1)
     {
         i = 0;

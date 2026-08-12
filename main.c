@@ -15,7 +15,6 @@ long get_time_in_ms(void)
     return (milliseconds);
 }
 
-// for one programmer
 void *coder_routine(void *arg)
 {
     t_data *data = arg;
@@ -38,6 +37,7 @@ void *coder_routine(void *arg)
         }
         log_state(data,"started compiling\n");
         set_last_compile(data);
+        printf("finished\n");
         usleep(data->time_to_compile * 1000);
         log_state(data,"finished compiling\n");
         pthread_mutex_unlock(data->left_dongle);
@@ -55,6 +55,7 @@ void *coder_routine(void *arg)
 int main(void)
 {
     int i;
+    int j;
     int status, mon;
     long simulation_time;
     pthread_mutex_t dongles[4];
@@ -63,23 +64,23 @@ int main(void)
     pthread_mutex_t stop_mutex;
     pthread_mutex_t compile;
     pthread_t thread[4];
-    pthread_t moni;
+    pthread_t monitor;
     t_data data[4];
 
     i = 0;
     pthread_mutex_init(&compile,NULL);
     pthread_mutex_init(&stop_mutex, NULL);
     pthread_mutex_init(&log_mutex, NULL);
-    pthread_mutex_init(&state_mutex, NULL);
+    pthread_mutex_init(&state_mutex, NULL);;
     simulation_time = get_time_in_ms();
-    while (i < 4)
+    data->number_of_coders = 4;
+    while (i < data->number_of_coders)
     {
         pthread_mutex_init(&dongles[i], NULL);
         data[i].time_to_compile = 1000;
         data[i].time_to_debug = 2000;
         data[i].time_to_refactor = 3000;
         data[i].dongle_cooldown = 5000;
-        data[i].coder = i;
         data[i].simulation_time = simulation_time;
         data[i].id = i + 1;
         data[i].left_dongle = &dongles[i];
@@ -95,21 +96,21 @@ int main(void)
         status = pthread_create(&thread[i], NULL, &coder_routine, &data[i]);
         if (status != 0)
             return -1;
-        
         i++;
     }
-    mon = pthread_create(&moni,NULL,&monitor_routine,data);
+    printf("\nbefore thread creation \n");
+    mon = pthread_create(&monitor,NULL,&monitor_routine,data);
     if (mon != 0)
         return -1;
     else
-        pthread_join(moni,NULL);
+        pthread_join(monitor,NULL);
 
-    i = 0;
-    while (i < 4)
+    j = 0;
+    while (j < i)
     {
-        pthread_join(thread[i],NULL);
-        pthread_mutex_destroy(&dongles[i]);
-        i++;
+        pthread_join(thread[j],NULL);
+        pthread_mutex_destroy(&dongles[j]);
+        j++;
     }
     pthread_mutex_destroy(&compile);
     pthread_mutex_destroy(&log_mutex);
@@ -118,3 +119,4 @@ int main(void)
 
     return 0;
 }
+

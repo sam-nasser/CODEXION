@@ -14,7 +14,6 @@ typedef struct s_data
     int             id;
     int             simulation_time;
     int             stop_simulation;
-    int             coder;
     char            *message;
     long            last_compile_start;
     int             compile_count;

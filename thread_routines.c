@@ -11,21 +11,22 @@ void *monitor_routine(void *arg)
 void compiles_required(t_data *data)
 {
     int count;
-    int programmer;
+    int programmers;
     int j;
     int max;
 
     j = 0;
     max = 0;
-    programmer = data[0].coder;
-    count = data[0].number_of_compiles_required;
-    while (j < programmer)
+    programmers = data->number_of_coders;
+    count = data->number_of_compiles_required;
+
+    while (j < programmers)
     {
         pthread_mutex_lock(data->compile);
-        if (data[j].compile_count == count)
+        if (data->compile_count == count)
         {
             max++;
-            if (max == programmer)
+            if (max == programmers)
             {
                 printf("Simulation stopped due to max compilations\n");
                 pthread_mutex_unlock(data->compile);
@@ -33,7 +34,7 @@ void compiles_required(t_data *data)
             }
         }
         else
-            data[j].compile_count++;
+            data->compile_count++;
         pthread_mutex_unlock(data->compile);
         j++;
     }
