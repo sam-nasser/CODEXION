@@ -26,6 +26,7 @@ void compiles_required(t_data *data)
         if (data->compile_count == count)
         {
             max++;
+            // printf("\n*** COMPILE COUNT FOR EVERYONE: %d***\n ",data->compile_count);
             if (max == programmers)
             {
                 printf("Simulation stopped due to max compilations\n");
@@ -33,10 +34,11 @@ void compiles_required(t_data *data)
                 set_stop(data,1);
             }
         }
-        else
-            data->compile_count++;
         pthread_mutex_unlock(data->compile);
         j++;
     }
     return ;
 }
+
+
+

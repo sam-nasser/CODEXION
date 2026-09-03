@@ -25,6 +25,12 @@ void *coder_routine(void *arg)
         {   
             pthread_mutex_lock(data->left_dongle);
             log_state(data,"has taken the left dongle\n");
+            if (get_stop(data) == 1)
+            {
+                pthread_mutex_unlock(data->left_dongle);
+                return (NULL);
+
+            }
             pthread_mutex_lock(data->right_dongle);
             log_state(data,"has taken the right dongle\n");
         }
@@ -32,21 +38,30 @@ void *coder_routine(void *arg)
         {
             pthread_mutex_lock(data->right_dongle);
             log_state(data,"has taken the right dongle\n");
+            if (get_stop(data) == 1)
+            {
+                pthread_mutex_unlock(data->right_dongle);
+                return (NULL);
+            }
             pthread_mutex_lock(data->left_dongle);
             log_state(data,"has taken the left dongle\n");
         }
         log_state(data,"started compiling\n");
         set_last_compile(data);
-        printf("finished\n");
         usleep(data->time_to_compile * 1000);
         log_state(data,"finished compiling\n");
         pthread_mutex_unlock(data->left_dongle);
         pthread_mutex_unlock(data->right_dongle);
+        
+        pthread_mutex_lock(data->compile);
+        data->compile_count++;
+        pthread_mutex_unlock(data->compile);
         usleep(data->dongle_cooldown * 1000);
         log_state(data, "started debugging\n");
         usleep(data->time_to_debug * 1000);
         log_state(data,"is refactoring\n");
         usleep(data->time_to_refactor * 1000);
+
     }
     return (NULL);
 }
@@ -71,7 +86,7 @@ int main(void)
     pthread_mutex_init(&compile,NULL);
     pthread_mutex_init(&stop_mutex, NULL);
     pthread_mutex_init(&log_mutex, NULL);
-    pthread_mutex_init(&state_mutex, NULL);;
+    pthread_mutex_init(&state_mutex, NULL);
     simulation_time = get_time_in_ms();
     data->number_of_coders = 4;
     while (i < data->number_of_coders)
@@ -88,7 +103,8 @@ int main(void)
         data[i].log_mutex = &log_mutex;
         data[i].state_mutex = &state_mutex;
         data[i].stop_mutex = &stop_mutex;
-        data[i].number_of_compiles_required = 3;
+        data[i].compile = &compile;
+        data[i].number_of_compiles_required = 6;
         data[i].last_compile_start = simulation_time;
         data[i].stop_simulation = 0;
         data[i].time_to_burnout = 10000;
@@ -98,7 +114,6 @@ int main(void)
             return -1;
         i++;
     }
-    printf("\nbefore thread creation \n");
     mon = pthread_create(&monitor,NULL,&monitor_routine,data);
     if (mon != 0)
         return -1;

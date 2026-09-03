@@ -57,7 +57,8 @@ void monitor(t_data *data)
             if ((current_time - last_compile_time) > data[i].time_to_burnout)
             {     
                 log_state(&data[i],"has burned out.\n"); 
-                set_stop(&data[i],1);     
+                set_stop(&data[i],1);
+                exit(1);     
             }
             i++;
         }
