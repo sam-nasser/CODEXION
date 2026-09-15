@@ -9,6 +9,14 @@
 #include <unistd.h>
 #include <sys/time.h>
 
+
+typedef struct s_dongle {
+    int available;
+    pthread_mutex_t *lock;
+    pthread_cond_t  *state;
+} t_dongle;
+
+
 typedef struct s_data
 {
     int             id;
@@ -17,12 +25,12 @@ typedef struct s_data
     char            *message;
     long            last_compile_start;
     int             compile_count;
-    pthread_mutex_t *left_dongle;
-    pthread_mutex_t *right_dongle;
     pthread_mutex_t *log_mutex;
     pthread_mutex_t *stop_mutex;
     pthread_mutex_t *state_mutex;
     pthread_mutex_t *compile;
+    t_dongle *left_dongle;
+    t_dongle *right_dongle;
     /* function arguments */
     int             number_of_coders;
     int             time_to_burnout;
@@ -34,9 +42,9 @@ typedef struct s_data
     int             scheduler;
 }   t_data;
 
+
 /* functions */
 void    log_state(t_data *data, char *message);
-void    *coder_routine(void *arg);
 void    set_stop(t_data *data, int value);
 long    compile_time(t_data *data);
 long    get_time_in_ms(void);
@@ -45,6 +53,10 @@ void    *monitor_routine(void *arg);
 int     get_stop(t_data *data);
 void    set_last_compile(t_data *data);
 void    compiles_required(t_data *data);
+int     take_dongle(t_dongle *dongle);
+int     release_dongle(t_dongle *dongle);
+int     coder_routine(t_data *data);
+void    *compiling(void *arg);
 
 
 #endif

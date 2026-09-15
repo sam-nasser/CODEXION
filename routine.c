@@ -1,0 +1,102 @@
+#include "codexion.h"
+
+
+long get_time_in_ms(void)
+{
+    struct timeval tv;
+    long seconds;
+    long milliseconds, microseconds;
+
+    if (gettimeofday(&tv, NULL) != 0)
+        return 1;
+    seconds = tv.tv_sec;
+    microseconds = tv.tv_usec;
+    milliseconds = seconds * 1000 + microseconds / 1000;
+
+    return (milliseconds);
+}
+
+
+int take_dongle(t_dongle *dongle)
+{
+	pthread_mutex_lock(dongle->lock);
+	while (dongle->available == 0)
+		pthread_cond_wait(dongle->state, dongle->lock);
+
+	dongle->available = 0;
+	pthread_mutex_unlock(dongle->lock);
+
+	return 0;
+}
+
+
+int release_dongle(t_dongle *dongle)
+{
+	pthread_mutex_lock(dongle->lock);
+	if (dongle->available == 0)
+	{
+		dongle->available = 1;
+		pthread_cond_broadcast(dongle->state);
+		pthread_mutex_unlock(dongle->lock);
+	}
+	else
+		pthread_mutex_unlock(dongle->lock);
+
+	return 0;
+}
+
+
+int coder_routine(t_data *data)
+{
+	if (data->id % 2 != 0)
+	{
+		take_dongle(data->left_dongle);
+		log_state(data, "has taken the left dongle\n");
+		if (get_stop(data) == 1)
+		{
+			release_dongle(data->left_dongle);
+			return 1;
+		}
+		take_dongle(data->right_dongle);
+		log_state(data, "has taken the right dongle\n");
+	}
+	else
+	{
+		take_dongle(data->right_dongle);
+		log_state(data, "has taken the right dongle\n");
+		if (get_stop(data) == 1)
+		{
+			release_dongle(data->right_dongle);
+			return 1;
+		}
+		take_dongle(data->left_dongle);
+		log_state(data, "has taken the left dongle\n");
+	}
+	return (0);
+}
+
+
+void *compiling(void *arg) 
+{
+	t_data *data;
+       
+	data = arg;
+	while (get_stop(data) != 1 && coder_routine(data) == 0) 
+	{
+
+		log_state(data,"started compiling\n"); 
+		set_last_compile(data);
+		usleep(data->time_to_compile * 1000); 
+		log_state(data,"finished compiling\n"); 
+		release_dongle(data->left_dongle);
+		release_dongle(data->right_dongle);
+		
+		log_state(data,"started debugging\n");
+		usleep(data->time_to_debug * 1000);
+		log_state(data,"started refactoring\n");
+		usleep(data->time_to_refactor * 1000);	
+
+		data->compile_count++; 
+	} 
+	return (NULL);
+}
