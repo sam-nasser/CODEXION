@@ -1,5 +1,6 @@
 #include "codexion.h"
 
+
 void *monitor_routine(void *arg)
 {
     t_data *data = arg;
@@ -7,6 +8,22 @@ void *monitor_routine(void *arg)
 
     return (NULL);
 }
+
+
+void wake_all_coders(t_data *data)
+{
+    int i;
+
+    i = 0;
+    while (data[0].number_of_coders)
+    {
+        pthread_mutex_lock(data[i].left_dongle->lock);
+        pthread_cond_broadcast(data[i].left_dongle->state);
+        pthread_mutex_unlock(data[i].left_dongle->lock);
+        i++;
+    }
+}
+
 
 void compiles_required(t_data *data)
 {
@@ -26,7 +43,6 @@ void compiles_required(t_data *data)
         if (data->compile_count == count)
         {
             max++;
-            // printf("\n*** COMPILE COUNT FOR EVERYONE: %d***\n ",data->compile_count);
             if (max == programmers)
             {
                 printf("Simulation stopped due to max compilations\n");

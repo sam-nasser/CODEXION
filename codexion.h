@@ -21,7 +21,7 @@ typedef struct s_data
 {
     int             id;
     int             simulation_time;
-    int             stop_simulation;
+    int             *stop_simulation;
     char            *message;
     long            last_compile_start;
     int             compile_count;
@@ -53,10 +53,11 @@ void    *monitor_routine(void *arg);
 int     get_stop(t_data *data);
 void    set_last_compile(t_data *data);
 void    compiles_required(t_data *data);
-int     take_dongle(t_dongle *dongle);
+int     take_dongle(t_dongle *dongle, t_data *data);
 int     release_dongle(t_dongle *dongle);
 int     coder_routine(t_data *data);
 void    *compiling(void *arg);
+void    wake_all_coders(t_data *data)
 
 
 #endif

@@ -17,12 +17,18 @@ long get_time_in_ms(void)
 }
 
 
-int take_dongle(t_dongle *dongle)
+int take_dongle(t_dongle *dongle, t_data *data)
 {
 	pthread_mutex_lock(dongle->lock);
-	while (dongle->available == 0)
+	while (dongle->available == 0 && get_stop(data) == 0)
+	{
 		pthread_cond_wait(dongle->state, dongle->lock);
-
+		if (get_stop(data) == 1)
+		{
+			pthread_mutex_unlock(dongle->lock);
+			return 1;
+		}
+	}
 	dongle->available = 0;
 	pthread_mutex_unlock(dongle->lock);
 
@@ -50,26 +56,26 @@ int coder_routine(t_data *data)
 {
 	if (data->id % 2 != 0)
 	{
-		take_dongle(data->left_dongle);
+		take_dongle(data->left_dongle, data);
 		log_state(data, "has taken the left dongle\n");
 		if (get_stop(data) == 1)
 		{
 			release_dongle(data->left_dongle);
 			return 1;
 		}
-		take_dongle(data->right_dongle);
+		take_dongle(data->right_dongle, data);
 		log_state(data, "has taken the right dongle\n");
 	}
 	else
 	{
-		take_dongle(data->right_dongle);
+		take_dongle(data->right_dongle, data);
 		log_state(data, "has taken the right dongle\n");
 		if (get_stop(data) == 1)
 		{
 			release_dongle(data->right_dongle);
 			return 1;
 		}
-		take_dongle(data->left_dongle);
+		take_dongle(data->left_dongle, data);
 		log_state(data, "has taken the left dongle\n");
 	}
 	return (0);
@@ -97,6 +103,7 @@ void *compiling(void *arg)
 		usleep(data->time_to_refactor * 1000);	
 
 		data->compile_count++; 
+		printf("\n$$ *** Compile count no. %d *** $$\n",data->compile_count);
 	} 
 	return (NULL);
 }

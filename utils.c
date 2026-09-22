@@ -17,7 +17,7 @@ int get_stop(t_data *data)
     int stop;
 
     pthread_mutex_lock(data->stop_mutex);
-    stop = data->stop_simulation;
+    stop = *(data->stop_simulation);
     pthread_mutex_unlock(data->stop_mutex);
     return (stop);
 }
@@ -26,7 +26,7 @@ int get_stop(t_data *data)
 void set_stop(t_data *data, int value)
 {
     pthread_mutex_lock(data->stop_mutex);
-    data->stop_simulation = value;
+    *(data->stop_simulation) = value;
     pthread_mutex_unlock(data->stop_mutex);
 }
 
@@ -57,8 +57,9 @@ void monitor(t_data *data)
             if ((current_time - last_compile_time) > data[i].time_to_burnout)
             {     
                 log_state(&data[i],"has burned out.\n"); 
-                set_stop(&data[i],1);
-                exit(1);     
+                set_stop(&data[i],1);   
+                wake_all_coders(data);
+                return ;  
             }
             i++;
         }
