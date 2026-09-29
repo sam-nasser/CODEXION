@@ -19,21 +19,31 @@ long get_time_in_ms(void)
 
 int take_dongle(t_dongle *dongle, t_data *data)
 {
+	t_queue *queue;
+
+	queue = dongle->queue;
+	
 	pthread_mutex_lock(dongle->lock);
-	while (dongle->available == 0 && get_stop(data) == 0)
+	enqueue(queue,data->id);
+	printf("Coder id %d joins the waiting queue.\n",data->id);
+	while (get_stop(data) == 0 && (dongle->available == 0 || queue->queue[0] != data->id))
 	{
 		pthread_cond_wait(dongle->state, dongle->lock);
-		if (get_stop(data) == 1)
-		{
-			pthread_mutex_unlock(dongle->lock);
-			return 1;
-		}
 	}
-	dongle->available = 0;
-	pthread_mutex_unlock(dongle->lock);
+	if (get_stop(data) == 1)
+	{
+		pthread_mutex_unlock(dongle->lock);
+		return 1;
+	}
 
+	dequeue(queue);
+	printf("Coder id %d exits the queue\n",data->id);
+	dongle->available = 0;
+		
+	pthread_mutex_unlock(dongle->lock);
 	return 0;
 }
+
 
 
 int release_dongle(t_dongle *dongle)

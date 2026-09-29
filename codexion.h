@@ -10,10 +10,18 @@
 #include <sys/time.h>
 
 
+typedef struct s_queue
+{
+    int *queue;
+    int count;
+} t_queue;
+
+
 typedef struct s_dongle {
     int available;
     pthread_mutex_t *lock;
     pthread_cond_t  *state;
+    t_queue *queue;
 } t_dongle;
 
 
@@ -57,7 +65,9 @@ int     take_dongle(t_dongle *dongle, t_data *data);
 int     release_dongle(t_dongle *dongle);
 int     coder_routine(t_data *data);
 void    *compiling(void *arg);
-void    wake_all_coders(t_data *data)
+void    wake_all_coders(t_data *data);
+void    enqueue(t_queue *queue, int id);
+void    dequeue(t_queue *queue);
 
 
 #endif

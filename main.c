@@ -1,23 +1,5 @@
 #include "codexion.h"
 
-/*
-struct dongle_init()
-{
-    struct t_dongle dongle;
-    t_data *data;
-    
-    i = 0;
-    pthread_mutex_init(&lock, NULL);
-    while (i < data->number_of_coders)
-    {
-        dongle[i].available = 0;
-        dongle[i].state = &state;
-        dongle[i].lock = &lock;
-    }
-    return dongle;
-}
-*/
-
 
 int main(void)
 {
@@ -27,7 +9,9 @@ int main(void)
     long simulation_time;
     int sim;
     int number_of_coders;
+
     t_dongle dongle[4];
+    t_queue queue[4];
     pthread_mutex_t lock[4];
     pthread_mutex_t log_mutex;
     pthread_mutex_t state_mutex;
@@ -54,6 +38,12 @@ int main(void)
         dongle[i].lock = &lock[i];
         dongle[i].state = &state[i];
         dongle[i].available = 1;
+        dongle[i].queue = queue;
+
+        queue[i].count = 0;
+        queue[i].queue = malloc(sizeof(int) * number_of_coders);
+        if (!queue[i].queue)
+            return (-1);
         
         data[i].time_to_compile = 1000;
         data[i].time_to_debug = 2000;
@@ -103,6 +93,13 @@ int main(void)
     pthread_mutex_destroy(&log_mutex);
     pthread_mutex_destroy(&state_mutex);
     pthread_mutex_destroy(&stop_mutex);
+
+    j = 0;
+    while (j < number_of_coders)
+    {
+       free(queue[j].queue);
+       j++;
+    }
 
     return 0;
 }
