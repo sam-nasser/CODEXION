@@ -56,9 +56,10 @@ void monitor(t_data *data)
             pthread_mutex_unlock(data[i].state_mutex);
             if ((current_time - last_compile_time) > data[i].time_to_burnout)
             {     
-                log_state(&data[i],"has burned out.\n"); 
+                log_state(&data[i],"has burned out.\n"); // this must be highest priority !!
                 set_stop(&data[i],1);   
                 wake_all_coders(data);
+                stop_all_dongles(data);
                 return ;  
             }
             i++;

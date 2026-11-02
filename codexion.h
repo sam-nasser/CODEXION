@@ -19,6 +19,7 @@ typedef struct s_queue
 
 typedef struct s_dongle {
     int available;
+    int stopping;
     pthread_mutex_t *lock;
     pthread_cond_t  *state;
     t_queue *queue;
@@ -68,6 +69,11 @@ void    *compiling(void *arg);
 void    wake_all_coders(t_data *data);
 void    enqueue(t_queue *queue, int id);
 void    dequeue(t_queue *queue);
+void    remove_from_queue(t_queue *queue, int coder_id);
+void    stop_all_dongles(t_data *data);
+void    insert(int *arr, int *count, int value);
+void    sift_up(int *heap, int value);
+void    sift_down(int *arr, int count);
 
 
 #endif

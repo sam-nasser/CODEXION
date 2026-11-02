@@ -36,9 +36,10 @@ int main(void)
         pthread_cond_init(&state[i], NULL);
 
         dongle[i].lock = &lock[i];
+        dongle[i].stopping = 0;
         dongle[i].state = &state[i];
         dongle[i].available = 1;
-        dongle[i].queue = queue;
+        dongle[i].queue = &queue[i];
 
         queue[i].count = 0;
         queue[i].queue = malloc(sizeof(int) * number_of_coders);
@@ -101,5 +102,5 @@ int main(void)
        j++;
     }
 
-    return 0;
+    return (0);
 }
