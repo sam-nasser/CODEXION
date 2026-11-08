@@ -55,7 +55,7 @@ int main()
         data[i].time_to_compile = 1000;
         data[i].time_to_debug = 2000;
         data[i].time_to_refactor = 3000;
-        data[i].dongle_cooldown = 5000;
+        data[i].dongle_cooldown = 0;
         data[i].simulation_time = simulation_time;
         data[i].left_dongle = &dongle[i];
         data[i].right_dongle = &dongle[(i + 1) % number_of_coders];
@@ -64,10 +64,10 @@ int main()
         data[i].state_mutex = &state_mutex;
         data[i].stop_mutex = &stop_mutex;
         data[i].compile = &compile;
-        data[i].number_of_compiles_required = 6;
+        data[i].number_of_compiles_required = 2;
         data[i].last_compile_start = simulation_time;
         data[i].stop_simulation = &sim;
-        data[i].time_to_burnout = 10000;
+        data[i].time_to_burnout = 60000;
         data[i].compile_count = 0;
         data[i].number_of_coders = number_of_coders;
 

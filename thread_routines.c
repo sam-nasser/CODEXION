@@ -44,34 +44,27 @@ void stop_all_dongles(t_data *data)
 }
 
 
-void compiles_required(t_data *data)
+void	compiles_required(t_data *data)
 {
-    int count, programmers, max;
-    int j;
+	int	i;
+	int	completed;
 
-    j = 0;
-    max = 0;
-    programmers = data->number_of_coders;
-    count = data->number_of_compiles_required;
-
-    while (j < programmers)
-    {
-        pthread_mutex_lock(data->compile);
-
-        if (data[j].compile_count >= count)
-            max++;
-
-        pthread_mutex_unlock(data->compile);
-        j++;
-    }
-
-    if (max == programmers)
-    {
+	i = 0;
+	completed = 0;
+	while (i < data->number_of_coders)
+	{
+		pthread_mutex_lock(data->compile);
+		if (data[i].compile_count >= data->number_of_compiles_required)
+			completed++;
+		pthread_mutex_unlock(data->compile);
+		i++;
+	}
+	if (completed == data->number_of_coders)
+	{
         printf("Simulation stopped due to max compilations\n");
-        set_stop(data, 1);
-        stop_all_dongles(data);
-    }
+		set_stop(data, 1);
+		stop_all_dongles(data);
+	}
 }
-
 
 

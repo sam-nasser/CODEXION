@@ -12,11 +12,9 @@ int	take_dongle(t_dongle *dongle, t_data *data)
 		return (1);
 	}
 	enqueue(dongle->queue, data->id,get_deadline(data), data->scheduler);
-	printf("Coder %d joined dongle queue\n", data->id);
 	pthread_cond_broadcast(dongle->state);
 	stopped = finish_dongle_wait(dongle, data);
 	pthread_mutex_unlock(dongle->lock);
-	printf("Coder %d acquired dongle\n", data->id);
 	return (stopped);
 }
 
@@ -110,9 +108,9 @@ void	*compiling(void *arg)
 	{
 		compile_code(data);
 		log_state(data, "started debugging\n");
-		usleep(data->time_to_debug * 1000);
+		interruptible_sleep(data, data->time_to_debug);
 		log_state(data, "started refactoring\n");
-		usleep(data->time_to_refactor * 1000);
+		interruptible_sleep(data, data->time_to_refactor);
 	}
 	return (NULL);
 }

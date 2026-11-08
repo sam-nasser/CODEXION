@@ -67,3 +67,25 @@ long get_time_in_ms(void)
 
     return (milliseconds);
 }
+
+
+void	monitor(t_data *data)
+{
+	int	i;
+
+	while (!get_stop(data))
+	{
+		i = 0;
+		while (i < data->number_of_coders)
+		{
+			if (check_burnout(&data[i]))
+			{
+				stop_all_dongles(data);
+				return ;
+			}
+			i++;
+		}
+		compiles_required(data);
+		usleep(1000);
+	}
+}

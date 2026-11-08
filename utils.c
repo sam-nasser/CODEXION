@@ -49,33 +49,24 @@ void set_last_compile(t_data *data)
 }
 
 
-void monitor(t_data *data)
+int	check_burnout(t_data *data)
 {
-    int i, programmer;
-    long last_compile_time, current_time;
-    
-    programmer = data->number_of_coders;
-    while (get_stop(data) != 1)
-    {
-        i = 0;
-        while (i < programmer)
-        {
-            current_time = get_time_in_ms();
-            pthread_mutex_lock(data[i].state_mutex);
-            last_compile_time = data[i].last_compile_start;
-            pthread_mutex_unlock(data[i].state_mutex);
-            if ((current_time - last_compile_time) > data[i].time_to_burnout)
-            {     
-                log_state(&data[i],"has burned out.\n"); // this must be highest priority !!
-                set_stop(&data[i],1);   
-                wake_all_coders(data);
-                stop_all_dongles(data);
-                return ;  
-            }
-            i++;
-        }
-        compiles_required(data);       
-        usleep(1000);
-    }
-}
+	long	last;
+	long	now;
 
+	pthread_mutex_lock(data->state_mutex);
+	last = data->last_compile_start;
+	pthread_mutex_unlock(data->state_mutex);
+	now = get_time_in_ms();
+	if (now - last <= data->time_to_burnout)
+		return (0);
+	pthread_mutex_lock(data->log_mutex);
+	if (!get_stop(data))
+	{
+		set_stop(data, 1);
+		printf("%ld Coder %d has burned out.\n",
+			now - data->simulation_time, data->id);
+	}
+	pthread_mutex_unlock(data->log_mutex);
+	return (1);
+}

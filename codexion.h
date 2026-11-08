@@ -93,7 +93,8 @@ int		smallest_child(t_request *heap, int count, int i, int scheduler);
 void	enqueue(t_queue *queue, int id, long deadline, int scheduler);
 void	dequeue(t_queue *queue, int scheduler);
 void	remove_from_queue(t_queue *queue, int coder_id, int scheduler);
-
+int     check_burnout(t_data *data);
+void	interruptible_sleep(t_data *data, long duration);
 
 
 
