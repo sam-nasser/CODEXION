@@ -43,6 +43,7 @@ void stop_all_dongles(t_data *data)
     }
 }
 
+
 void compiles_required(t_data *data)
 {
     int count, programmers, max;
@@ -67,9 +68,9 @@ void compiles_required(t_data *data)
     if (max == programmers)
     {
         printf("Simulation stopped due to max compilations\n");
-        set_stop(data,1);
+        set_stop(data, 1);
+        stop_all_dongles(data);
     }
-    return ;
 }
 
 

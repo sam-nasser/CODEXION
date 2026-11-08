@@ -2,12 +2,22 @@
 
 void log_state(t_data *data, char *message)
 {
-    long now = get_time_in_ms();
+    long now;
     long t;
 
-    t = now - data->simulation_time;
     pthread_mutex_lock(data->log_mutex);
-    printf("%ld Coder %d %s", t, data->id ,message);
+
+    if (get_stop(data) == 1)
+    {
+        pthread_mutex_unlock(data->log_mutex);
+        return;
+    }
+
+    now = get_time_in_ms();
+    t = now - data->simulation_time;
+
+    printf("%ld Coder %d %s", t, data->id, message);
+
     pthread_mutex_unlock(data->log_mutex);
 }
 

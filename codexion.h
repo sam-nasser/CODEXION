@@ -2,6 +2,9 @@
 
 #define CODEXION_H
 
+#define FIFO 0
+#define EDF 1
+
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
@@ -9,27 +12,34 @@
 #include <unistd.h>
 #include <sys/time.h>
 
+typedef struct s_request
+{
+    int     id;
+    long    priority;
+    long    sequence;
+}   t_request;
 
 typedef struct s_queue
 {
-    int *queue;
-    int count;
-} t_queue;
+    t_request   *queue;
+    int         count;
+    long        next_sequence;
+}   t_queue;
 
-
-typedef struct s_dongle {
-    int available;
-    int stopping;
+typedef struct s_dongle
+{
+    int             available;
+    int             stopping;
+    long            cooldown_until;
     pthread_mutex_t *lock;
     pthread_cond_t  *state;
-    t_queue *queue;
-} t_dongle;
-
+    t_queue         *queue;
+}   t_dongle;
 
 typedef struct s_data
 {
     int             id;
-    int             simulation_time;
+    long            simulation_time;
     int             *stop_simulation;
     char            *message;
     long            last_compile_start;
@@ -55,7 +65,6 @@ typedef struct s_data
 /* functions */
 void    log_state(t_data *data, char *message);
 void    set_stop(t_data *data, int value);
-long    compile_time(t_data *data);
 long    get_time_in_ms(void);
 void    monitor(t_data *data);
 void    *monitor_routine(void *arg);
@@ -63,17 +72,29 @@ int     get_stop(t_data *data);
 void    set_last_compile(t_data *data);
 void    compiles_required(t_data *data);
 int     take_dongle(t_dongle *dongle, t_data *data);
-int     release_dongle(t_dongle *dongle);
+int     release_dongle(t_dongle *dongle, t_data *data);
 int     coder_routine(t_data *data);
 void    *compiling(void *arg);
 void    wake_all_coders(t_data *data);
-void    enqueue(t_queue *queue, int id);
-void    dequeue(t_queue *queue);
-void    remove_from_queue(t_queue *queue, int coder_id);
 void    stop_all_dongles(t_data *data);
-void    insert(int *arr, int *count, int value);
-void    sift_up(int *heap, int value);
-void    sift_down(int *arr, int count);
+long    get_deadline(t_data *data);
+int     must_wait(t_dongle *dongle, t_data *data);
+void    ms_to_timespec(long ms, struct timespec *ts);
+int     wait_for_dongle(t_dongle *dongle, t_data *data);
+int     finish_dongle_wait(t_dongle *dongle, t_data *data);
+int     take_left_first(t_data *data);
+void	compile_code(t_data *data);
+int     take_right_first(t_data *data);
+void	*compiling(void *arg);
+int		higher_priority(t_request a, t_request b, int scheduler);
+void	sift_up(t_request *heap, int i, int scheduler);
+void	sift_down(t_request *heap, int count, int i, int scheduler);
+int		smallest_child(t_request *heap, int count, int i, int scheduler);
+void	enqueue(t_queue *queue, int id, long deadline, int scheduler);
+void	dequeue(t_queue *queue, int scheduler);
+void	remove_from_queue(t_queue *queue, int coder_id, int scheduler);
+
+
 
 
 #endif

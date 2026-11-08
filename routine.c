@@ -1,122 +1,118 @@
 #include "codexion.h"
 
 
-long get_time_in_ms(void)
+int	take_dongle(t_dongle *dongle, t_data *data)
 {
-    struct timeval tv;
-    long seconds;
-    long milliseconds, microseconds;
+	int	stopped;
 
-    if (gettimeofday(&tv, NULL) != 0)
-        return 1;
-    seconds = tv.tv_sec;
-    microseconds = tv.tv_usec;
-    milliseconds = seconds * 1000 + microseconds / 1000;
-
-    return (milliseconds);
-}
-
-
-int take_dongle(t_dongle *dongle, t_data *data)
-{
-	t_queue *queue;
-
-	queue = dongle->queue;
-	
 	pthread_mutex_lock(dongle->lock);
-	enqueue(queue,data->id);
-	printf("Coder id %d joins the waiting queue.\n",data->id);
-	while (dongle->stopping == 0 && (dongle->available == 0 || queue->queue[0] != data->id))
+	if (dongle->stopping || get_stop(data))
 	{
-		pthread_cond_wait(dongle->state, dongle->lock);
-	}
-	if (get_stop(data) == 1)
-	{
-		remove_from_queue(queue, data->id);
-    	pthread_cond_broadcast(dongle->state);
 		pthread_mutex_unlock(dongle->lock);
 		return (1);
 	}
-
-	dequeue(queue);
-	printf("Coder id %d exits the queue\n",data->id);
-	dongle->available = 0;
-		
+	enqueue(dongle->queue, data->id,get_deadline(data), data->scheduler);
+	printf("Coder %d joined dongle queue\n", data->id);
+	pthread_cond_broadcast(dongle->state);
+	stopped = finish_dongle_wait(dongle, data);
 	pthread_mutex_unlock(dongle->lock);
-	return (0);
+	printf("Coder %d acquired dongle\n", data->id);
+	return (stopped);
 }
 
 
-int release_dongle(t_dongle *dongle)
+int release_dongle(t_dongle *dongle, t_data *data)
 {
-	pthread_mutex_lock(dongle->lock);
-	if (dongle->available == 0)
-	{
-		dongle->available = 1;
-		pthread_cond_broadcast(dongle->state);
-		pthread_mutex_unlock(dongle->lock);
-	}
-	else
-		pthread_mutex_unlock(dongle->lock);
+    pthread_mutex_lock(dongle->lock);
+    dongle->cooldown_until = get_time_in_ms()
+        + data->dongle_cooldown;
+    dongle->available = 1;
+    pthread_cond_broadcast(dongle->state);
+    pthread_mutex_unlock(dongle->lock);
+    return (0);
+}
 
+
+int	finish_dongle_wait(t_dongle *dongle, t_data *data)
+{
+	int	stopped;
+
+	stopped = wait_for_dongle(dongle, data);
+	if (stopped)
+		remove_from_queue(dongle->queue, data->id, data->scheduler);
+	else
+	{
+		dequeue(dongle->queue, data->scheduler);
+		dongle->available = 0;
+	}
+	pthread_cond_broadcast(dongle->state);
+	return (stopped);
+}
+
+
+int	take_left_first(t_data *data)
+{
+	if (take_dongle(data->left_dongle, data))
+		return (1);
+	log_state(data, "has taken the left dongle\n");
+	if (take_dongle(data->right_dongle, data))
+	{
+		release_dongle(data->left_dongle, data);
+		return (1);
+	}
+	log_state(data, "has taken the right dongle\n");
+	return (0);
+}
+
+int	take_right_first(t_data *data)
+{
+	if (take_dongle(data->right_dongle, data))
+		return (1);
+	log_state(data, "has taken the right dongle\n");
+	if (take_dongle(data->left_dongle, data))
+	{
+		release_dongle(data->right_dongle, data);
+		return (1);
+	}
+	log_state(data, "has taken the left dongle\n");
 	return (0);
 }
 
 
-int coder_routine(t_data *data)
+int	coder_routine(t_data *data)
 {
 	if (data->id % 2 != 0)
-	{
-		if (take_dongle(data->left_dongle, data) != 0)
-			return (1);
-
-		log_state(data, "has taken the left dongle\n");
-		if (take_dongle(data->right_dongle, data) != 0)
-		{
-			release_dongle(data->left_dongle);
-			return (1);
-		}
-		log_state(data, "has taken the right dongle\n");
-	}
-	else
-	{
-		if (take_dongle(data->right_dongle, data) != 0)
-		{
-			release_dongle(data->right_dongle);
-			return (1);
-		}
-		log_state(data, "has taken the left dongle\n");
-	}
-	return (0);
+		return (take_left_first(data));
+	return (take_right_first(data));
 }
 
 
-void *compiling(void *arg) 
+void	compile_code(t_data *data)
 {
-	t_data *data;
-       
+	set_last_compile(data);
+	log_state(data, "started compiling\n");
+	usleep(data->time_to_compile * 1000);
+	log_state(data, "finished compiling\n");
+	pthread_mutex_lock(data->compile);
+	data->compile_count++;
+	pthread_mutex_unlock(data->compile);
+	release_dongle(data->left_dongle, data);
+	release_dongle(data->right_dongle, data);
+}
+
+
+void	*compiling(void *arg)
+{
+	t_data	*data;
+
 	data = arg;
-	while (get_stop(data) != 1 && coder_routine(data) == 0) 
+	while (get_stop(data) != 1 && coder_routine(data) == 0)
 	{
-		set_last_compile(data);
-		log_state(data,"started compiling\n"); 
-		usleep(data->time_to_compile * 1000); 
-		log_state(data,"finished compiling\n"); 
-		release_dongle(data->left_dongle);
-		release_dongle(data->right_dongle);
-		
-		log_state(data,"started debugging\n");
+		compile_code(data);
+		log_state(data, "started debugging\n");
 		usleep(data->time_to_debug * 1000);
-		log_state(data,"started refactoring\n");
-		usleep(data->time_to_refactor * 1000);	
-
-		if (coder_routine(data) != 0)
-			return (NULL);
-
-		pthread_mutex_lock(data->compile);
-		data->compile_count++; 
-		pthread_mutex_unlock(data->compile);
-		// printf("\n$$ *** Compile count no. %d *** $$\n",data->compile_count);
-	} 
+		log_state(data, "started refactoring\n");
+		usleep(data->time_to_refactor * 1000);
+	}
 	return (NULL);
 }

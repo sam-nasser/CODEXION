@@ -1,29 +1,71 @@
 #include "codexion.h"
 
-void sift_down(int *arr, int count)
+
+void sift_up(t_request *heap, int i, int scheduler)
 {
-    int i, smallest, temp;
-    int left_child, right_child;
+    int         parent;
+    t_request   temp;
 
-    i = 0;
-    while (1)
+    while (i > 0)
     {
-        left_child = 2 * i + 1; // child's left index
-        right_child = 2 * i + 2; // child's right index
-        smallest = i;
+        parent = (i - 1) / 2;
 
-        if (left_child < count && arr[left_child] < arr[smallest])
-            smallest = left_child;
-
-        if (right_child < count && arr[right_child] < arr[smallest])
-            smallest = right_child;
-
-        if (smallest == i)
+        if (!higher_priority(heap[i], heap[parent], scheduler))
             break;
 
-        temp = arr[i];
-        arr[i] = arr[smallest];
-        arr[smallest] = temp;
-        i = smallest;
+        temp = heap[parent];
+        heap[parent] = heap[i];
+        heap[i] = temp;
+
+        i = parent;
     }
+}
+
+
+int	smallest_child(t_request *heap, int count, int i, int scheduler)
+{
+	int	left;
+	int	right;
+	int	smallest;
+
+	left = 2 * i + 1;
+	right = 2 * i + 2;
+	smallest = i;
+	if (left < count
+		&& higher_priority(heap[left], heap[smallest], scheduler))
+		smallest = left;
+	if (right < count
+		&& higher_priority(heap[right], heap[smallest], scheduler))
+		smallest = right;
+	return (smallest);
+}
+
+
+void	sift_down(t_request *heap, int count, int i, int scheduler)
+{
+	int			smallest;
+	t_request	temp;
+
+	while (1)
+	{
+		smallest = smallest_child(heap, count, i, scheduler);
+		if (smallest == i)
+			break ;
+		temp = heap[i];
+		heap[i] = heap[smallest];
+		heap[smallest] = temp;
+		i = smallest;
+	}
+}
+
+
+int higher_priority(t_request a, t_request b, int scheduler)
+{
+    if (scheduler == FIFO)
+        return (a.sequence < b.sequence);
+
+    if (a.priority != b.priority)
+        return (a.priority < b.priority);
+
+    return (a.sequence < b.sequence);
 }

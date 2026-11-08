@@ -1,87 +1,65 @@
 #include "codexion.h"
 
 
-void enqueue(t_queue *queue, int id)
+void	enqueue(t_queue *queue, int id, long deadline, int scheduler)
 {
-    queue->queue[queue->count] = id;
-    queue->count++;
+	int	i;
+
+	i = queue->count;
+	queue->queue[i].id = id;
+	queue->queue[i].priority = deadline;
+	queue->queue[i].sequence = queue->next_sequence++;
+	queue->count++;
+	sift_up(queue->queue, i, scheduler);
 }
 
 
-void dequeue(t_queue *queue)
+void	dequeue(t_queue *queue, int scheduler)
 {
-    int i;
-
-    i = 0;
-    if (queue->count == 0)
-        return ;
-    
-    while (i < queue->count - 1)
-    {
-        queue->queue[i] = queue->queue[i + 1];
-        i++;
-    }
-    queue->count--;
+	if (queue->count == 0)
+		return ;
+	queue->count--;
+	if (queue->count > 0)
+	{
+		queue->queue[0] = queue->queue[queue->count];
+		sift_down(queue->queue, queue->count, 0, scheduler);
+	}
 }
 
 
-void remove_from_queue(t_queue *queue, int coder_id)
+void	repair_heap(t_queue *queue, int i, int scheduler)
 {
-    int i;
+	int	parent;
 
-    i = 0;
-    while (i < queue->count && queue->queue[i] != coder_id)
-        i++;
-
-    while (i < queue->count - 1)
-    {
-        if (i == queue->count)
-            return ;
-        queue->queue[i] = queue->queue[i + 1];
-        i++;
-    }
-
-    queue->count--;
+	if (i > 0)
+	{
+		parent = (i - 1) / 2;
+		if (higher_priority(queue->queue[i],
+				queue->queue[parent], scheduler))
+		{
+			sift_up(queue->queue, i, scheduler);
+			return ;
+		}
+	}
+	sift_down(queue->queue, queue->count, i, scheduler);
 }
 
 
-void insert(int *arr, int *count, int value)
+void	remove_from_queue(t_queue *queue, int coder_id, int scheduler)
 {
-    int i;
-   
-    i = *count;
-    arr[i] = value;
-    (*count)++;
-    
-    sift_up(arr, i);
+	int	i;
+
+	i = 0;
+	while (i < queue->count && queue->queue[i].id != coder_id)
+		i++;
+
+	if (i == queue->count)
+		return ;
+
+	queue->count--;
+	if (i == queue->count)
+		return ;
+
+	queue->queue[i] = queue->queue[queue->count];
+	repair_heap(queue, i, scheduler);
 }
-
-
-void sift_up(int *heap, int value)
-{
-    int i;
-    int parent; // sifting up;
-    int temp;
-
-    i = value;
-
-    while (i > 0)
-    {
-       /* get the parent */ 
-        parent = (i - 1) / 2;
-        if (heap[parent] <= heap[i])
-            break;
-
-        temp = heap[parent];
-        heap[parent] = heap[i];
-        heap[i] = temp;
-
-        i = parent; // updates the current position after we'Ve moved the the inserted value upoward
-    }
-}
-
-
-// connect dongles together
-// each dongle usb sitck needs a queue.
-// since queue (number of coders) are waiting for the dongle)
-

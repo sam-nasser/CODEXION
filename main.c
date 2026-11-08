@@ -1,10 +1,9 @@
 #include "codexion.h"
 
 
-int main(void)
+int main()
 {
     int i, j;
-
     int status, mon;
     long simulation_time;
     int sim;
@@ -24,12 +23,16 @@ int main(void)
 
     i = 0;
     number_of_coders = 4;
-    pthread_mutex_init(&compile,NULL);
+
+    pthread_mutex_init(&compile, NULL);
     pthread_mutex_init(&stop_mutex, NULL);
     pthread_mutex_init(&log_mutex, NULL);
     pthread_mutex_init(&state_mutex, NULL);
+
     simulation_time = get_time_in_ms();
     sim = 0;
+
+
     while (i < number_of_coders)
     {
         pthread_mutex_init(&lock[i], NULL);
@@ -40,12 +43,15 @@ int main(void)
         dongle[i].state = &state[i];
         dongle[i].available = 1;
         dongle[i].queue = &queue[i];
+        dongle[i].cooldown_until = 0;
 
         queue[i].count = 0;
-        queue[i].queue = malloc(sizeof(int) * number_of_coders);
+        queue[i].next_sequence = 0;
+        queue[i].queue = malloc(sizeof(t_request) * number_of_coders);
         if (!queue[i].queue)
             return (-1);
-        
+
+        data[i].scheduler = EDF;
         data[i].time_to_compile = 1000;
         data[i].time_to_debug = 2000;
         data[i].time_to_refactor = 3000;
@@ -64,21 +70,30 @@ int main(void)
         data[i].time_to_burnout = 10000;
         data[i].compile_count = 0;
         data[i].number_of_coders = number_of_coders;
-        status = pthread_create(&thread[i], NULL, &compiling, &data[i]);
-        if (status != 0)
-            return -1;
+
         i++;
     }
-    mon = pthread_create(&monitor,NULL,&monitor_routine,data);
-    if (mon != 0)
-        return -1;
 
-    pthread_join(monitor,NULL);
+    i = 0;
+    while (i < number_of_coders)
+    {
+        status = pthread_create(&thread[i], NULL, compiling, &data[i]);
+        if (status != 0)
+            return (-1);
+        i++;
+    }
+
+
+    mon = pthread_create(&monitor, NULL, monitor_routine, data);
+    if (mon != 0)
+        return (-1);
+
+    pthread_join(monitor, NULL);
 
     j = 0;
     while (j < number_of_coders)
     {
-        pthread_join(thread[j],NULL);
+        pthread_join(thread[j], NULL);
         j++;
     }
 
@@ -87,6 +102,7 @@ int main(void)
     {
         pthread_cond_destroy(&state[j]);
         pthread_mutex_destroy(&lock[j]);
+        free(queue[j].queue);
         j++;
     }
 
@@ -94,13 +110,6 @@ int main(void)
     pthread_mutex_destroy(&log_mutex);
     pthread_mutex_destroy(&state_mutex);
     pthread_mutex_destroy(&stop_mutex);
-
-    j = 0;
-    while (j < number_of_coders)
-    {
-       free(queue[j].queue);
-       j++;
-    }
 
     return (0);
 }
