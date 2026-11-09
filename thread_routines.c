@@ -61,7 +61,6 @@ void	compiles_required(t_data *data)
 	}
 	if (completed == data->number_of_coders)
 	{
-        printf("Simulation stopped due to max compilations\n");
 		set_stop(data, 1);
 		stop_all_dongles(data);
 	}

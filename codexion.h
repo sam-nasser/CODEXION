@@ -4,6 +4,7 @@
 
 #define FIFO 0
 #define EDF 1
+#define INT_MAX 2147483647
 
 #include <pthread.h>
 #include <stdlib.h>
@@ -95,6 +96,10 @@ void	dequeue(t_queue *queue, int scheduler);
 void	remove_from_queue(t_queue *queue, int coder_id, int scheduler);
 int     check_burnout(t_data *data);
 void	interruptible_sleep(t_data *data, long duration);
+int     parse_positive_int(char *str, int *result, int allow_zero);
+int     parse_scheduler(char *str, int *scheduler);
+int     parse_arguments(int argc, char **argv, t_data *config);
+int     single_coder(t_data *data);
 
 
 

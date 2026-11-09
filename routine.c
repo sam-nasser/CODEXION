@@ -79,7 +79,9 @@ int	take_right_first(t_data *data)
 
 int	coder_routine(t_data *data)
 {
-	if (data->id % 2 != 0)
+	if (data->number_of_coders == 1)
+		return (single_coder(data));
+	if (data->id % 2)
 		return (take_left_first(data));
 	return (take_right_first(data));
 }
@@ -113,4 +115,16 @@ void	*compiling(void *arg)
 		interruptible_sleep(data, data->time_to_refactor);
 	}
 	return (NULL);
+}
+
+
+int	single_coder(t_data *data)
+{
+	if (take_dongle(data->left_dongle, data))
+		return (1);
+	log_state(data, "has taken a dongle\n");
+	while (!get_stop(data))
+		usleep(1000);
+	release_dongle(data->left_dongle, data);
+	return (1);
 }

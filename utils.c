@@ -16,7 +16,7 @@ void log_state(t_data *data, char *message)
     now = get_time_in_ms();
     t = now - data->simulation_time;
 
-    printf("%ld Coder %d %s", t, data->id, message);
+    printf("%ld %d %s", t, data->id, message);
 
     pthread_mutex_unlock(data->log_mutex);
 }
@@ -64,8 +64,7 @@ int	check_burnout(t_data *data)
 	if (!get_stop(data))
 	{
 		set_stop(data, 1);
-		printf("%ld Coder %d has burned out.\n",
-			now - data->simulation_time, data->id);
+		printf("%ld %d burned out\n", now - data->simulation_time, data->id);
 	}
 	pthread_mutex_unlock(data->log_mutex);
 	return (1);
