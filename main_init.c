@@ -1,8 +1,20 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main_init.c                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: sanasser <samir@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/19 12:00:00 by sanasser          #+#    #+#             */
+/*   Updated: 2026/11/19 12:00:00 by sanasser         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "main_runtime.h"
 
 void	init_one_coder(t_runtime *r, t_data *cfg, int i, long start)
 {
-	t_data	*d;
+	t_data		*d;
 
 	d = &r->data[i];
 	*d = *cfg;
@@ -33,8 +45,8 @@ void	init_one_dongle(t_runtime *r, int i)
 
 int	init_runtime(t_runtime *r, t_data *config)
 {
-	long	start;
-	int		i;
+	long		start;
+	int			i;
 
 	if (init_shared(r) || init_dongles(r))
 		return (1);

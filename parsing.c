@@ -1,9 +1,21 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   parsing.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: sanasser <samir@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/19 12:00:00 by sanasser          #+#    #+#             */
+/*   Updated: 2026/11/19 12:00:00 by sanasser         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "codexion.h"
 
 int	parse_positive_int(char *str, int *result, int allow_zero)
 {
-	long	n;
-	int		i;
+	long		n;
+	int			i;
 
 	n = 0;
 	i = 0;
@@ -24,18 +36,16 @@ int	parse_positive_int(char *str, int *result, int allow_zero)
 	return (0);
 }
 
-
-int parse_scheduler(char *str, int *scheduler)
+int	parse_scheduler(char *str, int *scheduler)
 {
-    if (strcmp(str,"edf") == 0)
-        *scheduler = EDF;
-    else if (strcmp(str,"fifo") == 0)
-        *scheduler = FIFO;
-    else
-        return (1);
-    return (0);
+	if (strcmp(str, "edf") == 0)
+		*scheduler = EDF;
+	else if (strcmp(str, "fifo") == 0)
+		*scheduler = FIFO;
+	else
+		return (1);
+	return (0);
 }
-
 
 int	parse_arguments(int argc, char **argv, t_data *config)
 {

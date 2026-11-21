@@ -1,3 +1,15 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   main_alloc.c                                       :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: sanasser <samir@student.42.fr>            +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/19 12:00:00 by sanasser          #+#    #+#             */
+/*   Updated: 2026/11/19 12:00:00 by sanasser         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "main_runtime.h"
 
 int	allocate_runtime(t_runtime *r, int n)
@@ -18,7 +30,7 @@ int	allocate_runtime(t_runtime *r, int n)
 
 int	init_shared(t_runtime *r)
 {
-	int	i;
+	int			i;
 
 	i = 0;
 	while (i < 4)
@@ -33,7 +45,7 @@ int	init_shared(t_runtime *r)
 
 int	init_dongles(t_runtime *r)
 {
-	int	i;
+	int			i;
 
 	i = 0;
 	while (i < r->count)
