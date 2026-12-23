@@ -199,6 +199,3 @@ all coders complete the required number of compilations.
 
 - Linux manual pages:
   https://man7.org/linux/man-pages/
-
-[Complete this section with the specific source files,
-functions and implementation tasks where AI was used.]
